@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- CodeMirror for code editor -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/hint/show-hint.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/lint.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <!-- Toastify for notifications -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <!-- Maybe keep logo or replace with VS Code-like menu icon later -->
+                <i class="fas fa-code"></i>
+                <h1>Vibe Coding</h1>
+            </div>
+            <div class="controls">
+                <button id="run-btn" class="btn primary"><i class="fas fa-play"></i> Run</button>
+                <button id="debug-btn" class="btn secondary"><i class="fas fa-bug"></i> Debug</button>
+                <button id="save-btn" class="btn" title="Save File (Ctrl+S)"><i class="fas fa-save"></i> Save</button>
+                <button id="settings-btn" class="btn icon-btn" title="Settings"><i class="fas fa-cog"></i></button>
+                <button id="theme-toggle" class="btn icon-btn" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+            </div>
+        </header>
+
+        <div class="workbench">
+            <div class="activity-bar">
+                <!-- Icons for Explorer, Search, Debug etc. will go here -->
+                <button class="activity-bar-btn active" data-view="explorer" title="Explorer (Ctrl+Shift+E)"><i class="fas fa-folder"></i></button>
+                <button class="activity-bar-btn" data-view="search" title="Search (Ctrl+Shift+F)"><i class="fas fa-search"></i></button>
+                <button class="activity-bar-btn" data-view="debug" title="Run and Debug (Ctrl+Shift+D)"><i class="fas fa-bug"></i></button>
+                <!-- Add more icons as needed -->
+            </div>
+
+            <div class="sidebar-panel">
+                <!-- Content for Explorer, Search, Debug views will go here -->
+                <div id="explorer-view" class="sidebar-view active">
+                    <h4>Explorer</h4>
+                    <div id="file-explorer-tree">
+                        <!-- File tree will be populated here -->
+                        <p>File explorer content...</p>
+                    </div>
+                </div>
+                 <div id="search-view" class="sidebar-view">
+                    <h4>Search</h4>
+                    <!-- Search UI -->
+                 </div>
+                 <div id="debug-view" class="sidebar-view">
+                     <h4>Run & Debug</h4>
+                     <!-- Debug specific controls -->
+                 </div>
+            </div>
+
+            <main class="editor-group">
+                <div class="editor-tabs">
+                    <!-- File tabs will move here from the old header -->
+                    <div class="file-tab active" data-file="main.js">
+                        <div class="file-tab active" data-file="main.js">
+                            <span>main.js</span>
+                            <button class="close-tab" title="Close File"><i class="fas fa-times"></i></button>
+                        </div>
+                        <button id="new-file-btn" class="btn icon-btn small" title="New File"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <!-- Language selector might move to status bar later -->
+                    <!-- <div class="language-select">
+                        <select id="language-selector">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                        </select>
+                    </div> -->
+                </div>
+                <div class="editor-instance">
+                    <textarea id="code-editor" aria-label="Code Editor"></textarea> <!-- Added aria-label -->
+                    <div id="error-markers" class="error-markers"></div>
+                </div>
+
+                <div class="bottom-panel">
+                    <div class="panel-header">
+                        <div class="tab-container">
+                            <button class="tab-btn active" data-tab="console">Console</button>
+                            <button class="tab-btn" data-tab="problems">Problems</button> <!-- Renamed from Debug -->
+                            <button class="tab-btn" data-tab="output">Output</button> <!-- Added Output -->
+                            <button class="tab-btn" data-tab="terminal">Terminal</button> <!-- Added Terminal -->
+                            <!-- Removed Chat and Projects tabs from here -->
+                        </div>
+                        <button id="clear-btn" class="btn icon-btn" title="Clear Console/Output"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <!-- Removed duplicate clear button -->
+                </div>
+                <div class="panel-content">
+                        <div id="console-tab" class="tab-content active">
+                            <div id="console-output"></div>
+                            <div class="execution-stats">
+                                <span id="execution-time">Execution time: 0ms</span>
+                                <button id="stop-execution" class="btn small hidden" title="Stop Execution"><i class="fas fa-stop"></i> Stop</button>
+                            </div>
+                        </div>
+                        <div id="problems-tab" class="tab-content">
+                            <!-- Problems/linting issues will go here -->
+                            <p>Problems view...</p>
+                        </div>
+                         <div id="output-tab" class="tab-content">
+                            <!-- General output, e.g., from build tasks -->
+                            <p>Output view...</p>
+                        </div>
+                         <div id="terminal-tab" class="tab-content">
+                            <!-- Integrated terminal simulation/placeholder -->
+                            <p>Terminal view...</p>
+                            <div id="terminal-output" style="font-family: monospace; white-space: pre; height: 200px; background: #111; color: #eee; padding: 5px; overflow-y: scroll;">> Terminal placeholder</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer class="status-bar">
+            <div class="status-left">
+                <!-- Git branch, errors/warnings -->
+                <span id="status-branch"><i class="fas fa-code-branch"></i> main</span>
+                <span id="status-errors"><i class="fas fa-times-circle"></i> 0</span>
+                <span id="status-warnings"><i class="fas fa-exclamation-triangle"></i> 0</span>
+            </div>
+            <div class="status-right">
+                <!-- Line/Col, Indentation, Encoding, Language -->
+                <span id="status-line-col">Ln 1, Col 1</span>
+                <span id="status-indent">Spaces: 4</span>
+                <span id="status-encoding">UTF-8</span>
+                <span id="status-language">JavaScript</span>
+                <span id="status-notifications"><i class="fas fa-bell"></i></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- CodeMirror Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <!-- CodeMirror Addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/hint/show-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/hint/javascript-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/javascript-lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.4/jshint.min.js"></script>
+    
+    <!-- Toastify for notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <!-- App Scripts -->
+    <script src="app.js"></script>
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button id="close-settings" class="btn icon-btn" title="Close Settings"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Editor Settings</h3>
+                    <div class="setting-item">
+                        <label for="font-size">Font Size</label>
+                        <input type="range" id="font-size" min="12" max="24" value="14">
+                        <span id="font-size-value">14px</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="tab-size">Tab Size</label>
+                        <select id="tab-size">
+                            <option value="2">2 spaces</option>
+                            <option value="4" selected>4 spaces</option>
+                            <option value="8">8 spaces</option>
+                        </select>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="auto-save" checked>
+                        <label for="auto-save">Auto Save</label>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="line-wrap" checked>
+                        <label for="line-wrap">Line Wrapping</label>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Theme Settings</h3>
+                    <div class="setting-item">
+                        <label for="theme-select">Editor Theme</label>
+                        <select id="theme-select">
+                            <option value="dracula" selected>Dracula</option>
+                            <option value="monokai">Monokai</option>
+                            <option value="solarized">Solarized</option>
+                            <option value="default">Default</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Keyboard Shortcuts</h3>
+                    <div class="shortcuts-list">
+                        <div class="shortcut-item">
+                            <span class="shortcut-keys">Ctrl + S</span>
+                            <span class="shortcut-desc">Save current file</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-keys">Ctrl + Enter</span>
+                            <span class="shortcut-desc">Run code</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-keys">Ctrl + D</span>
+                            <span class="shortcut-desc">Debug code</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-keys">Ctrl + /</span>
+                            <span class="shortcut-desc">Toggle comment</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <span class="shortcut-keys">Ctrl + Space</span>
+                            <span class="shortcut-desc">Show autocomplete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- New File Modal -->
+    <div id="new-file-modal" class="modal">
+        <div class="modal-content small-modal">
+            <div class="modal-header">
+                <h2>Create New File</h2>
+                <button id="close-new-file" class="btn icon-btn" title="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="new-file-name">File Name</label>
+                    <input type="text" id="new-file-name" placeholder="e.g., script.js">
+                </div>
+                <div class="input-group">
+                    <label for="new-file-type">File Type</label>
+                    <select id="new-file-type">
+                        <option value="javascript">JavaScript (.js)</option>
+                        <option value="python">Python (.py)</option>
+                        <option value="html">HTML (.html)</option>
+                        <option value="css">CSS (.css)</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button id="create-file-btn" class="btn primary">Create</button>
+                    <button id="cancel-file-btn" class="btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- New Project Modal -->
+    <div id="new-project-modal" class="modal">
+        <div class="modal-content small-modal">
+            <div class="modal-header">
+                <h2>Create New Project</h2>
+                <button id="close-new-project" class="btn icon-btn" title="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="project-name">Project Name</label>
+                    <input type="text" id="project-name" placeholder="My Project">
+                </div>
+                <div class="input-group">
+                    <label for="project-description">Description (optional)</label>
+                    <textarea id="project-description" placeholder="Project description..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button id="create-project-btn" class="btn primary">Create</button>
+                    <button id="cancel-project-btn" class="btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

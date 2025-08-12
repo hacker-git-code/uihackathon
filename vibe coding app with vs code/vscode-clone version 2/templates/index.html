@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Code Editor</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- CodeMirror Base CSS & Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/codemirror.min.css" integrity="sha512-uf06llspW44/LZpHzHT6qBOIVODjWtv4MxCricRxkzvopAlSWnTf6hpZTFxuuZcuNE9CBQhqE0Seu1CoRk84nQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/theme/vs-dark.min.css" integrity="sha512-ZwkPRRILGuL2nDdTxoYDmGP60C5M6dXplK0gKszMAQXmfBIcRaIcdpfULvQN57Gt49vHBlJV2ArJgJqvAkyKug==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/lint/lint.min.css" integrity="sha512-xVNHJYsYs8YmEOZu57F+/8DWR0iBiWJBT4gIwp01g6URfTcH23znG1d9Uu1/GmzXJ/gdXpL0f9MvFfk21cR7IA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Additional CodeMirror Addons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/fold/foldgutter.min.css" integrity="sha512-YwkMTlTHn8dBnwa47IF+kSbAzLxj6k0GChHJJ4s0iGpAP0FAz8vLC7zs3mJS9PY6LiHKOzNNTHQJUfZBrPALIQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/hint/show-hint.min.css" integrity="sha512-W/cvpxvAKpQGNvt9WpM5n8WJ7y0Z6cbZGdbU9+VDuL/UwkNUNN+2YNZwHGfVaQbOULXuJRgf9ULZZ+IxQd4CxA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Our Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- 1. Activity Bar (Left) -->
+        <nav class="activity-bar" aria-label="Activity Bar">
+            <div class="action-item active" data-panel-id="explorer-panel" title="Explorer" role="button" aria-label="Explorer" tabindex="0"><i class="fas fa-files" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="search-panel" title="Search" role="button" aria-label="Search" tabindex="0"><i class="fas fa-search" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="source-control-panel" title="Source Control" role="button" aria-label="Source Control" tabindex="0"><i class="fas fa-code-branch" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="debug-panel" title="Run and Debug" role="button" aria-label="Run and Debug" tabindex="0"><i class="fas fa-play-circle" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="extensions-panel" title="Extensions" role="button" aria-label="Extensions" tabindex="0"><i class="fas fa-puzzle-piece" aria-hidden="true"></i></div>
+            <div class="spacer"></div>
+            <div class="action-item" title="Accounts" role="button" aria-label="Accounts" tabindex="0"><i class="fas fa-user-circle" aria-hidden="true"></i></div>
+            <div class="action-item" id="settings-btn" title="Settings" role="button" aria-label="Manage Settings" tabindex="0"><i class="fas fa-cog" aria-hidden="true"></i></div>
+        </nav>
+
+        <!-- 2. File Sidebar (Left) -->
+        <aside class="sidebar left-sidebar" aria-label="Primary Sidebar">
+            <div class="sidebar-panel active" id="explorer-panel" role="region" aria-labelledby="explorer-header">
+                <div class="sidebar-header" id="explorer-header">
+                    <span>EXPLORER</span>
+                    <div class="sidebar-actions">
+                        <button class="sidebar-action-btn" title="New File" aria-label="New File"><i class="fas fa-file-plus" aria-hidden="true"></i></button>
+                        <button class="sidebar-action-btn" title="New Folder" aria-label="New Folder"><i class="fas fa-folder-plus" aria-hidden="true"></i></button>
+                        <button class="sidebar-action-btn" title="Refresh Explorer" aria-label="Refresh Explorer"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
+                        <button class="sidebar-action-btn" title="Collapse All" aria-label="Collapse All"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <div class="sidebar-content file-explorer">
+                    <!-- Folder structure with toggle functionality -->
+                    <div class="file-item folder expanded" role="treeitem" aria-expanded="true">
+                        <div class="folder-header">
+                            <span class="folder-toggle"><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+                            <i class="fas fa-folder-open folder-icon" aria-hidden="true"></i>
+                            <span class="folder-name">vscode-clone</span>
+                        </div>
+                        <div class="folder-content">
+                            {% for filename, code in code_snippets.items() %}
+                                {% set lang = language_map.get(filename, 'text') %}
+                                {% set icon_class = 'fas fa-file' %}
+                                {% if lang == 'text/html' or lang == 'html' %}{% set icon_class = 'fab fa-html5 html-icon' %}
+                                {% elif lang == 'css' %}{% set icon_class = 'fab fa-css3-alt css-icon' %}
+                                {% elif lang == 'javascript' %}{% set icon_class = 'fab fa-js-square js-icon' %}
+                                {% elif lang == 'python' %}{% set icon_class = 'fab fa-python py-icon' %}
+                                {% endif %}
+                                <div class="file-item document" data-filename="{{ filename }}" data-lang="{{ lang }}" role="treeitem" tabindex="0">
+                                    <i class="{{ icon_class }} file-lang-icon" aria-hidden="true"></i> <span class="file-name">{{ filename }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search Panel -->
+            <div class="sidebar-panel" id="search-panel" role="region" aria-labelledby="search-header">
+                <div class="sidebar-header" id="search-header">SEARCH</div>
+                <div class="sidebar-content">
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Search in files..." aria-label="Search in files">
+                        <div class="search-buttons">
+                            <button class="search-btn" title="Match Case"><i class="fas fa-font" aria-hidden="true"></i></button>
+                            <button class="search-btn" title="Match Whole Word"><i class="fas fa-text-width" aria-hidden="true"></i></button>
+                            <button class="search-btn" title="Use Regular Expression"><i class="fas fa-asterisk" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <div class="search-results">
+                        <!-- Search results will appear here -->
+                        <div class="empty-state">No search results yet</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Source Control Panel -->
+            <div class="sidebar-panel" id="source-control-panel" role="region" aria-labelledby="source-control-header">
+                <div class="sidebar-header" id="source-control-header">SOURCE CONTROL</div>
+                <div class="sidebar-content">
+                    <div class="empty-state">
+                        <i class="fas fa-code-branch" aria-hidden="true"></i>
+                        <p>No source control provider registered</p>
+                        <button class="action-button">Initialize Repository</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Debug Panel -->
+            <div class="sidebar-panel" id="debug-panel" role="region" aria-labelledby="debug-header">
+                <div class="sidebar-header" id="debug-header">RUN AND DEBUG</div>
+                <div class="sidebar-content">
+                    <div class="empty-state">
+                        <i class="fas fa-play-circle" aria-hidden="true"></i>
+                        <p>No launch configurations</p>
+                        <button class="action-button">Run and Debug</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Extensions Panel -->
+            <div class="sidebar-panel" id="extensions-panel" role="region" aria-labelledby="extensions-header">
+                <div class="sidebar-header" id="extensions-header">EXTENSIONS</div>
+                <div class="sidebar-content">
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Search extensions..." aria-label="Search extensions">
+                    </div>
+                    <div class="extensions-list">
+                        <div class="empty-state">
+                            <i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+                            <p>Search extensions in Marketplace</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 3. Main Content Area (Editor) -->
+        <main class="main-content" aria-label="Editor Area">
+            <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="Open Editor Tabs"></div>
+            <div id="editor-area" role="group">
+                <div id="editor-placeholder" class="editor-placeholder">
+                    <i class="fas fa-code placeholder-icon" aria-hidden="true"></i>
+                    <p>Select a file from the Explorer</p>
+                    <p class="subtle-text">or use the chat to generate code</p>
+                </div>
+                <!-- Editor instances created by JS -->
+            </div>
+            <!-- Context menu for editor -->
+            <div id="editor-context-menu" class="context-menu">
+                <div class="menu-item" data-action="cut"><i class="fas fa-cut" aria-hidden="true"></i> Cut</div>
+                <div class="menu-item" data-action="copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy</div>
+                <div class="menu-item" data-action="paste"><i class="fas fa-paste" aria-hidden="true"></i> Paste</div>
+                <div class="menu-separator"></div>
+                <div class="menu-item" data-action="format"><i class="fas fa-indent" aria-hidden="true"></i> Format Document</div>
+            </div>
+        </main>
+
+        <!-- 4. Chat Sidebar (Right) -->
+        <aside class="chat-sidebar visible" id="chat-sidebar" role="complementary" aria-label="AI Chat Panel">
+            <div class="sidebar-header chat-header">
+                <span id="chat-header-title">VIBE CODE AI</span>
+                <div class="chat-actions">
+                    <button id="chat-clear-btn" class="chat-action-btn" title="Clear Chat" aria-label="Clear Chat"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                    <button id="chat-close-btn" class="chat-action-btn" title="Close Chat Panel" aria-label="Close Chat Panel"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="sidebar-content chat-content">
+                <div id="chat-messages" class="chat-messages" aria-live="polite" aria-atomic="false">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot" aria-hidden="true"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Welcome back! How can I help you code today?</p>
+                            <div class="message-suggestions">
+                                <button class="suggestion-btn">Create a new file</button>
+                                <button class="suggestion-btn">Help me debug</button>
+                                <button class="suggestion-btn">Generate code</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area" role="form" aria-label="Chat Input Form">
+                    <textarea id="chat-input" placeholder="Ask Vibe Code AI..." rows="2" aria-label="Chat message input"></textarea>
+                    <div class="chat-input-actions">
+                        <button id="chat-upload-btn" title="Upload File" aria-label="Upload File"><i class="fas fa-paperclip" aria-hidden="true"></i></button>
+                        <button id="chat-send-btn" title="Send Message" aria-label="Send Chat Message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div> <!-- End Main Container -->
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button id="close-settings" class="close-btn" aria-label="Close Settings"><i class="fas fa-times" aria-hidden="true"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Editor</h3>
+                    <div class="setting-item">
+                        <label for="theme-select">Theme:</label>
+                        <select id="theme-select">
+                            <option value="vs-dark">Dark (Default)</option>
+                            <option value="eclipse">Light</option>
+                            <option value="material">Material</option>
+                            <option value="monokai">Monokai</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="font-size">Font Size:</label>
+                        <input type="number" id="font-size" min="10" max="30" value="14">
+                    </div>
+                    <div class="setting-item">
+                        <label for="tab-size">Tab Size:</label>
+                        <input type="number" id="tab-size" min="2" max="8" value="4">
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="word-wrap" checked>
+                        <label for="word-wrap">Word Wrap</label>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="line-numbers" checked>
+                        <label for="line-numbers">Line Numbers</label>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>AI Assistant</h3>
+                    <div class="setting-item">
+                        <label for="ai-model">AI Model:</label>
+                        <select id="ai-model">
+                            <option value="default">Default</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="auto-suggestions" checked>
+                        <label for="auto-suggestions">Auto Suggestions</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings" class="primary-btn">Save</button>
+                <button id="restore-defaults" class="secondary-btn">Restore Defaults</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar" role="contentinfo" aria-label="Status Bar">
+        <div class="status-left">
+            <span class="status-item branch-info" data-action="source-control" title="Source Control Branch" role="button" tabindex="0"><i class="fas fa-code-branch" aria-hidden="true"></i> main</span>
+            <span class="status-item" data-action="sync-changes" title="Synchronize Changes" role="button" tabindex="0"><i class="fas fa-sync-alt" aria-hidden="true"></i></span>
+            <span class="status-item" data-action="show-problems" title="Problems" role="button" tabindex="0"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> <span id="error-count">0</span></span>
+            <span id="save-button" class="status-item status-item-button" title="Save Current File (Ctrl+S)" role="button" tabindex="0">
+                <i class="fas fa-save" aria-hidden="true"></i> <span class="sr-only">Save File</span>
+            </span>
+        </div>
+        <div class="status-center">
+            <div id="status-message" class="status-message"></div>
+        </div>
+        <div class="status-right">
+            <span id="cursor-pos" class="status-item" aria-live="polite">Ln 1, Col 1</span>
+            <span class="status-item" data-action="indentation-settings" title="Indentation Settings" role="button" tabindex="0">Spaces: <span id="indent-size">4</span></span>
+            <span class="status-item" data-action="encoding-settings" title="Encoding" role="button" tabindex="0">UTF-8</span>
+            <span class="status-item" data-action="eol-settings" title="End of Line Sequence" role="button" tabindex="0">CRLF</span>
+            <span id="language-mode" class="status-item" data-action="language-select" title="Select Language Mode" role="button" tabindex="0">Plain Text</span>
+            <span id="chat-toggle-btn" class="status-item status-item-button active" title="Toggle Chat Panel (Ctrl+Shift+C)" role="button" aria-pressed="true" tabindex="0" aria-controls="chat-sidebar">
+                <i class="fas fa-comments" aria-hidden="true"></i> <span class="sr-only">Toggle Chat</span>
+            </span>
+            <span class="status-item" data-action="show-notifications" title="Notifications" role="button" tabindex="0"><i class="fas fa-bell" aria-hidden="true"></i></span>
+        </div>
+    </footer>
+
+    <!-- Loading Indicator -->
+    <div id="loading-indicator" class="loading-indicator">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading...</div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/codemirror.min.js" integrity="sha512-qDt9TAdRJXT0IyIB3AiyvyALzLDTjGffnm6PdtB1GDAk/xdIigDykzHzh9tygR79GvHxHIEC2nKZjY42X97PGA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <!-- CodeMirror Addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/edit/matchbrackets.min.js" integrity="sha512-/fk0evbzB96fTpq+ZkFV7SBCa0bwwm8AS8AsLhtqaxjF5oYzk01xMAf8xHK+AFlRmqrGqnRrgk9X3/4A7lC2rw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/edit/closebrackets.min.js" integrity="sha512-GzJ7iCoXkU0vQBrRbO2S9w3Hoi5A/AHpPvPkbmh7k1zG7Eoqk5Qv6hOeiUuNNz/xT3YJEH8e8uRDncaOggjBDA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/selection/active-line.min.js" integrity="sha512-XR1GzNtAcSZ11OksK/66YkEvF8d4Wpkj7PV/RJL3Sj9u7MhQZojz7+pXmkG97jYA4vj2pQZgMHAi0uG2gP+F2A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/fold/foldcode.min.js" integrity="sha512-Q2qfEJEU257Qlqc4/5g2+KFXLHUnEpXYR1jZNDZpbgOjQ7qQ2LThUoHEl17Osi7bzSyEWGYWlx0YsTcO8gAJXQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/fold/foldgutter.min.js" integrity="sha512-kEVEkqJPfsLwK6L3lSRx8/CqLQYgMZCQYDnvQUCu8sr0oBzeR+Io+0s0FcQwKZjimUdPcp4Q/QFDSJBq+IcEQg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/fold/brace-fold.min.js" integrity="sha512-5MuaB1PVXvhsYVG0Ozb0bwauN7/D4LriU9Lu9B+ZyIjCW0VgAFOuZUO3PvLTz1Z9IgzEoaK8qBKXW0qV9ixXg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/comment/comment.min.js" integrity="sha512-UaJ8KhXNcEhIS5QHZ+b1grzonHFHhIl6pKR2P3dOaPOWU4Pekn+ZdnAXmLVRID5oQlhXTHSqb6kiRXE6yfxIaQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/hint/show-hint.min.js" integrity="sha512-Rx90YSYxkNbsJNpbLUXlDnkHUeDXZrH9XjCeG5/J5HciyH5H/a1ZXo6/Gp7gSCz5LLK2Y6RlmKHZCNQvjNH2w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/hint/anyword-hint.min.js" integrity="sha512-wdYOcJu6k7EJQb+GOr8RFf/APCg7hON1Xh6AUgYxTcQ+JC9obt3AKfR9+BzL5xIXIx7ZWci8z8HZfQVY1GNLaw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/search/search.min.js" integrity="sha512-qhRClPtC13BbrLHdCcquR3W3+/VfLVgSPCbK3CZYBmgFmcUo5U23gCwGKnMrxETF9un3M9JZQvKRfSJNS7sjrQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/search/searchcursor.min.js" integrity="sha512-ZPl6r1kLY2qp1N45Jk/+CG6+xlKOFDR41pp2Ikg8pggIwUOZZL1+12E0cvy7f4OzobdWkHlI+AMBfGTYm5BEDQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/search/jump-to-line.min.js" integrity="sha512-HA4GOQdO6FhUCQ1D8VpRNo6g4M1Vj4j1U52D0O1MClU9tgyUkicjs//nT8BGMUck+gGzWtMBZJM/Z2jxL3zUJA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.js" integrity="sha512-d/+CM3yzAO/mA4s80mZkrXX6Gh1tGKnfbmqCG8ZaN5hZl8LMhWlkWs74xoXIqbSBNqHY3D0yFqU8J1SpPDRZIQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.css" integrity="sha512-Vogm+Cii1SXP5oxWQyPxXCOAc5xL76kKV1QJdYsGYDQgQUP921PpSYCQw5xUxS8aeSuHKQ2pOQlB5INBqbN21A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    !-- CodeMirror Language Modes --
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/xml/xml.min.js" integrity="sha512-uqmv2weWB5UWokI7r+HJWwNx1Q0YYZGtHHLBPK7v4KkngsMRvtJ1vftbAUdR6Y0JGqq8+Cy+iOAfBZJ8SM/YMw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/css/css.min.js" integrity="sha512-PVAgFJGkeQmjbxYy8+5Mctd0ZcUA7fbb0jU8ZeyNWtpG4aJxwB/tHz11qs2Vw6Vf7cIf2v+CkC3f/v/GT0NBOzA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/javascript/javascript.min.js" integrity="sha512-/DZNtneAJS0gAPFDUXEW3tIXKgp4JA0N5Lh6KMBTSJ22C2x/TMLSG3GbrjTmEq9Hcr7
+     -->
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.js"](https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.js") integrity="sha512-d/+CM3yzAO/mA4s80mZkrXX6Gh1tGKnfbmqCG8ZaN5hZl8LMhWlkWs74xoXIqbSBNqHY3D0yFqU8J1SpPDRZIQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.css"](https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/dialog/dialog.min.css") integrity="sha512-Vogm+Cii1SXP5oxWQyPxXCOAc5xL76kKV1QJdYsGYDQgQUP921PpSYCQw5xUxS8aeSuHKQ2pOQlB5INBqbN21A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- CodeMirror Language Modes -->
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/xml/xml.min.js"](https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/xml/xml.min.js") integrity="sha512-uqmv2weWB5UWokI7r+HJWwNx1Q0YYZGtHHLBPK7v4KkngsMRvtJ1vftbAUdR6Y0JGqq8+Cy+iOAfBZJ8SM/YMw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/css/css.min.js"](https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/css/css.min.js") integrity="sha512-PVAgFJGkeQmjbxYy8+5Mctd0ZcUA7fbb0jU8ZeyNWtpG4aJxwB/tHz11qs2Vw6Vf7cIf2v+CkC3f/v/GT0NBOzA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/javascript/javascript.min.js"](https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/javascript/javascript.min.js") integrity="sha512-/DZNtneAJS0gAPFDUXEW3tIXKgp4JA0N5Lh6KMBTSJ22C2x/TMLSG3GbrjTmEq9Hcr7
+
+    <!-- Highlight.js for Chat ONLY (Load AFTER main scripts) -->
+    <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css)" integrity="sha512-rO+olRTkcf304DQBxSWxln8JXCzTHlKnIdnMUwYvQa9/Jd4cQaNkItIUj6Z4MszJMjfu9ARskqoMfNrq5PICdQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js)" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jJFXLh8yrPPc"></script>
+    {# HLJS Init called from main JS after checking load status #}
+
+    <!-- Pass initial data to JS -->
+    <script>
+        // Using null default is safer if keys might be missing
+        const initialFile = "{{ initial_file | default(none) | tojson }}";
+        const initialCodeSnippets = "{{ code_snippets | default({}) | tojson }}";
+        const languageMap = "{{ language_map | default({}) | tojson }}";
+        const initialLanguage = "{{ initial_language | default('text/plain') | tojson }}";
+    </script>
+
+    <!-- Our Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    </body>
+    </html>

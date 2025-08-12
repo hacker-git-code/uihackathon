@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Code Editor Refined</title> <!-- Adjusted Title -->
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- CodeMirror Base CSS & Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/codemirror.min.css" integrity="sha512-xIf9AdJauwKIVtrVRZ0M4GcNGmTvhWHkrLcsbRohগ্রস্থY7arqkZsk0nSoPS/ZR/qO/SOQMMsUy9FZyCqPCfAPDw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/theme/vs-dark.min.css" integrity="sha512-ZwkPRRILGuL2nDdTxoYDmGP60C5M6dXplK0gKszMAQXmfBIcRaIcdpfULvQN57Gt49vHBlJV2ArJgJqvAkyKug==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/lint/lint.min.css" integrity="sha512-xVNHJYsYs8YmEOZu57F+/8DWR0iBiWJBT4gIwp01g6URfTcH23znG1d9Uu1/GmzXJ/gdXpL0f9MvFfk21cR7IA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Our Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- 1. Activity Bar (Left) -->
+        <nav class="activity-bar" aria-label="Activity Bar">
+            <div class="action-item active" data-panel-id="explorer-panel" title="Explorer" role="button" aria-label="Explorer" tabindex="0"><i class="fas fa-files" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="search-panel" title="Search (Not Implemented)" role="button" aria-label="Search" tabindex="0"><i class="fas fa-search" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="source-control-panel" title="Source Control (Not Implemented)" role="button" aria-label="Source Control" tabindex="0"><i class="fas fa-code-branch" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="debug-panel" title="Run and Debug (Not Implemented)" role="button" aria-label="Run and Debug" tabindex="0"><i class="fas fa-play-circle" aria-hidden="true"></i></div>
+            <div class="action-item" data-panel-id="extensions-panel" title="Extensions (Not Implemented)" role="button" aria-label="Extensions" tabindex="0"><i class="fas fa-puzzle-piece" aria-hidden="true"></i></div>
+            <div class="spacer"></div>
+            <div class="action-item" title="Accounts (Not Implemented)" role="button" aria-label="Accounts" tabindex="0"><i class="fas fa-user-circle" aria-hidden="true"></i></div>
+            <div class="action-item" title="Manage (Not Implemented)" role="button" aria-label="Manage Settings" tabindex="0"><i class="fas fa-cog" aria-hidden="true"></i></div>
+        </nav>
+
+        <!-- 2. File Sidebar (Left) -->
+        <aside class="sidebar left-sidebar" aria-label="Primary Sidebar">
+            <div class="sidebar-panel active" id="explorer-panel" role="region" aria-labelledby="explorer-header">
+                <div class="sidebar-header" id="explorer-header">EXPLORER</div>
+                <div class="sidebar-content file-explorer">
+                     <!-- Simple Folder structure (no toggle) -->
+                     <div class="file-item folder"> {# Removed toggle/expand attrs #}
+                         <i class="fas fa-folder folder-icon" aria-hidden="true"></i> {# Default closed folder icon #}
+                         <span>vscode-clone</span>
+                     </div>
+                    {# Indentation managed purely by CSS class #}
+                    {% for filename, code in code_snippets.items() %}
+                        {% set lang = language_map.get(filename, 'null') %}
+                        {% set icon_class = 'fas fa-file' %}
+                        {% if lang == 'text/html' %}{% set icon_class = 'fab fa-html5 html-icon' %}
+                        {% elif lang == 'css' %}{% set icon_class = 'fab fa-css3-alt css-icon' %}
+                        {% elif lang == 'javascript' %}{% set icon_class = 'fab fa-js-square js-icon' %}
+                        {% elif lang == 'python' %}{% set icon_class = 'fab fa-python py-icon' %}
+                        {% endif %}
+                         <div class="file-item document indented" data-filename="{{ filename }}" data-lang="{{ lang }}" role="button" tabindex="0"> {# Make file items directly interactive #}
+                            <i class="{{ icon_class }} file-lang-icon" aria-hidden="true"></i> <span>{{ filename }}</span>
+                         </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Other Placeholders -->
+            {# ... (Keep other placeholder panels) ... #}
+        </aside>
+
+        <!-- 3. Main Content Area (Editor) -->
+        <main class="main-content" aria-label="Editor Area">
+            <div class="editor-tabs" id="editor-tabs" role="tablist" aria-label="Open Editor Tabs"></div>
+            <div id="editor-area" role="group">
+                 <div id="editor-placeholder" class="editor-placeholder">
+                    <i class="fas fa-code placeholder-icon" aria-hidden="true"></i>
+                     <p>Select a file from the Explorer</p>
+                     <p class="subtle-text">or use the chat</p>
+                 </div>
+                 {# Editor instances created by JS #}
+            </div>
+        </main>
+
+        <!-- 4. Chat Sidebar (Right) -->
+        <aside class="chat-sidebar visible" id="chat-sidebar" role="complementary" aria-label="AI Chat Panel">
+             <div class="sidebar-header chat-header">
+                <span id="chat-header-title">VIBE CODE AI</span>
+                <button id="chat-close-btn" class="chat-close-btn" title="Close Chat Panel" aria-label="Close Chat Panel"><i class="fas fa-times" aria-hidden="true"></i></button>
+             </div>
+            <div class="sidebar-content chat-content">
+                 <div id="chat-messages" class="chat-messages" aria-live="polite" aria-atomic="false">
+                     <div class="message bot-message"><span>Welcome back! How can I help?</span></div>
+                 </div>
+                <div class="chat-input-area" role="form" aria-label="Chat Input Form">
+                    <textarea id="chat-input" placeholder="Ask Vibe Code AI..." rows="2" aria-label="Chat message input"></textarea>
+                     <button id="chat-send-btn" title="Send Message" aria-label="Send Chat Message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </aside>
+    </div> <!-- End Main Container -->
+
+    <!-- Status Bar -->
+    <footer class="status-bar" role="contentinfo" aria-label="Status Bar">
+         <div class="status-left">
+             <span class="status-item" data-action="source-control" title="Source Control Branch" role="button" tabindex="0"><i class="fas fa-code-branch" aria-hidden="true"></i> main</span>
+             <span class="status-item" data-action="sync-changes" title="Synchronize Changes" role="button" tabindex="0"><i class="fas fa-sync-alt" aria-hidden="true"></i></span>
+             <span class="status-item" data-action="show-problems" title="Problems" role="button" tabindex="0"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> 0</span> {# Simpler display #}
+             <span id="save-button" class="status-item status-item-button" title="Save Current File (Ctrl+S)" role="button" tabindex="0">
+                <i class="fas fa-save" aria-hidden="true"></i> <span class="sr-only">Save File</span>
+            </span>
+        </div>
+        <div class="status-right">
+            <span id="cursor-pos" class="status-item" aria-live="polite">Ln 1, Col 1</span>
+             <span class="status-item" data-action="indentation-settings" title="Indentation Settings" role="button" tabindex="0">Spaces: 4</span>
+             <span class="status-item" data-action="encoding-settings" title="Encoding" role="button" tabindex="0">UTF-8</span>
+             <span class="status-item" data-action="eol-settings" title="End of Line Sequence" role="button" tabindex="0">CRLF</span>
+             <span id="language-mode" class="status-item" data-action="language-select" title="Select Language Mode" role="button" tabindex="0">Plain Text</span>
+             <span id="chat-toggle-btn" class="status-item status-item-button active" title="Toggle Chat Panel (Ctrl+Shift+C)" role="button" aria-pressed="true" tabindex="0" aria-controls="chat-sidebar">
+                <i class="fas fa-comments" aria-hidden="true"></i> <span class="sr-only">Toggle Chat</span>
+            </span>
+            <span class="status-item" data-action="show-notifications" title="Notifications" role="button" tabindex="0"><i class="fas fa-bell" aria-hidden="true"></i></span>
+        </div>
+    </footer>
+
+    <!-- CodeMirror JS (Load essential addons only first) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/codemirror.min.js" integrity="sha512-qDt9TAdRJXT0IyIB3AiyvyALzLDTjGffnm6PdtB1GDAk/xdIigDykzHzh9tygR79GvHxHIEC2nKZjY42X97PGA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    {# Base modes loaded below based on actual file type #}
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/edit/matchbrackets.min.js" integrity="sha512-/fk0evbzB96fTpq+ZkFV7SBCa0bwwm8AS8AsLhtqaxjF5oYzk01xMAf8xHK+AFlRmqrGqnRrgk9X3/4A7lC2rw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/edit/closebrackets.min.js" integrity="sha512-GzJ7iCoXkU0vQBrRbO2S9w3Hoi5A/AHpPvPkbmh7k1zG7Eoqk5Qv6hOeiUuNNz/xT3YJEH8e8uRDncaOggjBDA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/addon/selection/active-line.min.js" integrity="sha512-XR1GzNtAcSZ11OksK/66YkEvF8d4Wpkj7PV/RJL3Sj9u7MhQZojz7+pXmkG97jYA4vj2pQZgMHAi0uG2gP+F2A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    {# Load modes dynamically via JS if possible, or list main ones #}
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/xml/xml.min.js" integrity="sha512-uqmv2weWB5UWokI7r+HJWwNx1Q0YYZGtHHLBPK7v4KkngsMRvtJ1vftbAUdR6Y0JGqq8+Cy+iOAfBZJ8SM/YMw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/css/css.min.js" integrity="sha512-PVAgFJGkeQmjbxYy8+5Mctd0ZcUA7fbb0jU8ZeyNWtpG4aJxwB/tHz11qs2Vw6XQLZiYcCEkC3f/v/GT0NBOzA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/javascript/javascript.min.js" integrity="sha512-/DZNtneAJS0gAPFDUXEW3tIXKgp4JA0N5Lh6KMBTSJ22C2x/TMLSG3GbrjTmEq9Hcr7e870vxt5p8fMECP9YdA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/python/python.min.js" integrity="sha512-v22C75u9ZkEAcTnu5jBtv0Qn0/u91bYabJBUVk5mMI/BCZJ33a91tXNf9a5r/PPD3L5N4kOUcWfREfVb6XJzpg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.11/mode/htmlmixed/htmlmixed.min.js" integrity="sha512-U4T/cVhxpVHK8ZMy87JDBB3Ncp38SNN9Y9C1DtjYVL2Nq6/S/Eb3oXzTq1aCQAu0YPNg2Sy3q+XvL0E2h9iH5w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+
+    <!-- Highlight.js for Chat ONLY (Load AFTER main scripts) -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" integrity="sha512-rO+olRTkcf304DQBxSWxln8JXCzTHlKnIdnMUwYvQa9/Jd4cQaNkItIUj6Z4MszJMjfu9ARskqoMfNrq5PICdQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jJFXLh8yrPPc บทดังกล่าวได้มีการเปลี่ยนแปลงบางส่วนเนื่องจากข้อผิดพลาดในการสร้าง URL ที่ปลอดภัยกว่า "//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    {# HLJS Init called from main JS after checking load status #}
+
+    <!-- Pass initial data to JS -->
+    <script>
+        // Using null default is safer if keys might be missing
+         const initialFile = "{{ initial_file | default(none) | tojson }}";
+        const initialCodeSnippets = "{{ code_snippets | default({}) | tojson }}";
+        const languageMap = "{{ language_map | default({}) | tojson }}";
+    </script>
+
+    <!-- Our Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

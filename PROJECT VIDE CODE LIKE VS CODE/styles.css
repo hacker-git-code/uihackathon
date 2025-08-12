@@ -1,0 +1,749 @@
+:root {
+    /* Dark theme (default) */
+    --bg-primary: #1e1e2e;
+    --bg-secondary: #181825;
+    --bg-tertiary: #11111b;
+    --text-primary: #cdd6f4;
+    --text-secondary: #a6adc8;
+    --accent-primary: #f38ba8;
+    --accent-secondary: #89b4fa;
+    --accent-tertiary: #a6e3a1;
+    --accent-warning: #fab387;
+    --accent-error: #f38ba8;
+    --accent-success: #a6e3a1;
+    --border-color: #313244;
+    --shadow-color: rgba(0, 0, 0, 0.4);
+    --gutter-bg: #181825;
+    --selection-bg: rgba(137, 180, 250, 0.3);
+    --tooltip-bg: #313244;
+}
+
+.light-theme {
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #eeeeee;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --accent-primary: #e91e63;
+    --accent-secondary: #2196f3;
+    --accent-tertiary: #4caf50;
+    --accent-warning: #ff9800;
+    --accent-error: #f44336;
+    --accent-success: #4caf50;
+    --border-color: #dddddd;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --gutter-bg: #f0f0f0;
+    --selection-bg: rgba(33, 150, 243, 0.2);
+    --tooltip-bg: #f0f0f0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s, color 0.3s;
+    height: 100vh;
+    overflow: hidden;
+    display: flex; /* Use flex for the main container */
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%; /* Ensure app container takes full width */
+}
+
+/* Header Styles (Keep for now, might integrate controls elsewhere later) */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.5rem;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.logo i {
+    font-size: 1.5rem;
+    color: var(--accent-primary);
+}
+
+.logo h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.controls {
+    display: flex;
+    gap: 0.8rem;
+}
+
+/* Button Styles */
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn i {
+    font-size: 0.9rem;
+}
+
+.primary {
+    background-color: var(--accent-primary);
+    color: var(--bg-primary); /* Better contrast */
+}
+
+.primary:hover {
+    background-color: var(--accent-primary);
+    filter: brightness(1.1);
+}
+
+.secondary {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary); /* Better contrast */
+}
+
+.secondary:hover {
+    background-color: var(--accent-secondary);
+    filter: brightness(1.1);
+}
+
+.icon-btn {
+    padding: 0.5rem;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent; /* Remove border by default */
+}
+
+.icon-btn:hover {
+    background-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.small {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+/* --- VS Code Layout Styles --- */
+
+.workbench {
+    display: flex;
+    flex: 1; /* Take remaining vertical space */
+    overflow: hidden; /* Prevent workbench overflow */
+}
+
+.activity-bar {
+    width: 50px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1rem;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+.activity-bar-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    width: 100%;
+    position: relative;
+}
+
+.activity-bar-btn:hover {
+    color: var(--text-primary);
+}
+
+.activity-bar-btn.active {
+    color: var(--text-primary);
+}
+
+/* Active indicator */
+.activity-bar-btn.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: 3px;
+    background-color: var(--text-primary);
+}
+
+
+.sidebar-panel {
+    width: 250px; /* Default width, can be resizable later */
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex; /* Changed from block */
+    flex-direction: column; /* Stack views vertically */
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.sidebar-view {
+    padding: 1rem;
+    display: none; /* Hide views by default */
+    flex-direction: column; /* Ensure content flows vertically */
+    flex: 1; /* Allow view to take available space */
+}
+
+.sidebar-view.active {
+    display: flex; /* Show active view */
+}
+
+.sidebar-view h4 {
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+}
+
+#file-explorer-tree {
+    /* Styles for the file tree */
+    font-size: 0.9rem;
+}
+
+.editor-group {
+    flex: 1; /* Take remaining horizontal space */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Contain editor and panel */
+}
+
+.editor-tabs { /* Renamed from .editor-header */
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-tertiary); /* Tabs background */
+    padding-left: 0.5rem;
+    flex-shrink: 0; /* Prevent shrinking */
+    border-bottom: 1px solid var(--border-color);
+}
+
+.file-tab {
+    /* Styles moved from old .file-tab */
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem; /* Slightly larger padding */
+    background-color: var(--bg-tertiary);
+    border-right: 1px solid var(--border-color); /* Separator */
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 200px;
+    position: relative;
+    border-bottom: 2px solid transparent; /* For active state */
+}
+
+.file-tab.active {
+    background-color: var(--bg-primary); /* Editor background */
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--accent-secondary);
+}
+
+.file-tab span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 0.5rem;
+}
+
+.close-tab {
+    /* Styles moved from old .close-tab */
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.1rem;
+    font-size: 0.8rem; /* Slightly larger */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.5rem; /* Space from text */
+}
+
+.close-tab:hover {
+    color: var(--text-primary); /* Use primary text color on hover */
+}
+
+/* Removed language selector styles as it's commented out in HTML */
+
+.editor-instance { /* Renamed from .editor-wrapper */
+    position: relative;
+    flex: 1; /* Take remaining space in editor-group */
+    overflow: hidden; /* Hide CodeMirror overflow */
+}
+
+/* CodeMirror Customization */
+.CodeMirror {
+    height: 100% !important;
+    font-size: 14px;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    background-color: var(--bg-primary); /* Ensure editor bg matches theme */
+}
+
+.CodeMirror-gutters {
+    /* Styles moved from old .CodeMirror-gutters */
+    background-color: var(--gutter-bg);
+    border-right: 1px solid var(--border-color);
+}
+
+.CodeMirror-selected {
+    background-color: var(--selection-bg) !important;
+}
+
+.CodeMirror-lint-tooltip {
+    background-color: var(--tooltip-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 5px var(--shadow-color); /* Add shadow */
+}
+
+.CodeMirror-hint {
+    color: var(--text-primary);
+    background-color: var(--bg-secondary);
+}
+
+.CodeMirror-hints {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 5px var(--shadow-color); /* Add shadow */
+}
+
+.CodeMirror-hint-active {
+    background-color: var(--accent-secondary);
+    color: var(--bg-primary); /* Better contrast */
+}
+
+.error-markers {
+    /* Styles moved from old .error-markers */
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.error-marker {
+    /* Styles moved from old .error-marker */
+    position: absolute;
+    background-color: rgba(243, 139, 168, 0.2);
+    border-bottom: 2px wavy var(--accent-error);
+}
+
+.warning-marker {
+    /* Styles moved from old .warning-marker */
+    position: absolute;
+    background-color: rgba(250, 179, 135, 0.2);
+    border-bottom: 2px wavy var(--accent-warning);
+}
+
+.unused-marker {
+    /* Styles moved from old .unused-marker */
+    position: absolute;
+    border-bottom: 1px dotted var(--text-secondary);
+    opacity: 0.7;
+}
+
+
+.bottom-panel { /* Renamed from .panel-container */
+    height: 200px; /* Default height, can be resizable later */
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.panel-header {
+    /* Styles moved from old .panel-header */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.5rem;
+    background-color: var(--bg-tertiary); /* Panel header background */
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.tab-container {
+    display: flex;
+}
+
+.tab-btn {
+    /* Styles moved from old .tab-btn */
+    padding: 0.5rem 1rem; /* Smaller padding for panel tabs */
+    background-color: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    text-transform: uppercase; /* VS Code style */
+    font-size: 0.8rem;
+}
+
+.tab-btn.active {
+    color: var(--text-primary); /* Use primary text for active */
+    border-bottom: 2px solid var(--text-primary);
+}
+
+.panel-content {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background-color: var(--bg-primary); /* Panel content background */
+}
+
+.tab-content {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0.5rem 1rem; /* Adjust padding */
+}
+
+.tab-content.active {
+    display: flex; /* Use flex for content layout */
+    flex-direction: column;
+}
+
+/* Console/Output/Terminal Styles */
+#console-output, #problems-tab p, #output-tab p, #terminal-output {
+    font-family: 'Fira Code', monospace;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    flex: 1; /* Take available space */
+    overflow-y: auto;
+    padding-bottom: 1rem;
+}
+
+#terminal-output {
+    background-color: var(--bg-tertiary); /* Terminal background */
+    color: var(--text-primary);
+    padding: 0.5rem;
+    height: 100%; /* Fill tab content */
+}
+
+.console-line {
+    margin-bottom: 0.3rem; /* Smaller margin */
+    position: relative;
+    padding-left: 0.5rem;
+}
+
+.console-error {
+    color: var(--accent-error);
+    /* border-left: 3px solid var(--accent-error); */ /* Remove border */
+}
+
+.console-warning {
+    color: var(--accent-warning);
+    /* border-left: 3px solid var(--accent-warning); */ /* Remove border */
+}
+
+.console-info {
+    color: var(--accent-secondary);
+    /* border-left: 3px solid var(--accent-secondary); */ /* Remove border */
+}
+
+.execution-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 1rem; /* Smaller padding */
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-tertiary); /* Match panel header */
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.hidden {
+    display: none;
+}
+
+/* Remove old debug/chat/project styles as they are not in the bottom panel anymore */
+/* #debug-suggestions, .suggestion-item, .debug-controls, #chat-messages, .chat-message, .chat-input-container, #projects-tab etc. */
+
+
+/* --- Status Bar Styles --- */
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.2rem 1rem;
+    background-color: var(--accent-secondary); /* VS Code blue */
+    color: var(--bg-primary); /* White/light text */
+    font-size: 0.8rem;
+    flex-shrink: 0; /* Prevent shrinking */
+    height: 25px; /* Fixed height */
+}
+
+.status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-bar span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: default; /* Indicate non-interactive for now */
+}
+
+.status-bar span:hover {
+    background-color: rgba(255, 255, 255, 0.1); /* Slight hover effect */
+}
+
+
+/* Modal Styles (Keep as is for now) */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+.modal-content {
+    background-color: var(--bg-secondary);
+    border-radius: 8px;
+    width: 600px;
+    max-width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 5px 15px var(--shadow-color);
+    animation: slideIn 0.3s ease-in-out;
+}
+
+.small-modal {
+    width: 400px;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.settings-section {
+    margin-bottom: 2rem;
+}
+
+.settings-section h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    color: var(--accent-secondary);
+}
+
+.setting-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.setting-item label {
+    flex: 1;
+}
+
+.setting-item input[type="range"] {
+    flex: 2;
+    margin: 0 1rem;
+}
+
+.setting-item select {
+    padding: 0.5rem;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.setting-item.checkbox {
+    display: flex;
+    align-items: center;
+}
+
+.setting-item.checkbox input {
+    margin-right: 0.5rem;
+}
+
+.shortcuts-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.shortcut-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.shortcut-keys {
+    background-color: var(--bg-tertiary);
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    font-family: 'Fira Code', monospace;
+    margin-bottom: 0.3rem;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+.shortcut-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.input-group input, .input-group textarea, .input-group select {
+    width: 100%;
+    padding: 0.8rem;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.input-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+/* Remove old project/debug styles */
+/* .projects-container, .project-card, .step-debugger etc. */
+
+
+/* Responsive Design Adjustments */
+@media (max-width: 1024px) {
+    .sidebar-panel {
+        width: 200px; /* Narrower sidebar */
+    }
+}
+
+
+@media (max-width: 768px) {
+    .workbench {
+        flex-direction: column; /* Stack vertically on small screens */
+    }
+
+    .activity-bar {
+        width: 100%;
+        height: 50px;
+        flex-direction: row;
+        padding: 0 1rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+     .activity-bar-btn.active::before { /* Adjust active indicator for horizontal bar */
+        left: 5px;
+        right: 5px;
+        top: auto;
+        bottom: 0;
+        width: auto;
+        height: 3px;
+    }
+
+
+    .sidebar-panel {
+        width: 100%;
+        height: 200px; /* Fixed height for sidebar */
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .editor-group {
+        height: calc(100% - 50px - 200px - 25px); /* Adjust height considering header, activity, sidebar, status */
+    }
+
+    .bottom-panel {
+        height: 150px; /* Smaller bottom panel */
+    }
+
+    .shortcuts-list {
+        grid-template-columns: 1fr;
+    }
+
+    .controls {
+        flex-wrap: wrap;
+        gap: 0.5rem; /* Reduce gap */
+    }
+
+    .status-bar {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+    }
+    .status-left, .status-right {
+        gap: 0.5rem;
+    }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI IDE</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.20.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>AI Code Editor</h1>
+    </div>
+    <div class="container">
+        <div class="sidebar">
+            <!-- File Dropdown -->
+            <div class="file-menu">
+                <div class="file-menu-header">
+                    <span>File</span>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="file-dropdown">
+                    <div class="dropdown-item" id="new-file">📄 New File</div>
+                    <div class="dropdown-item" id="save-file">💾 Save</div>
+                    <div class="dropdown-item" id="import-file">📤 Import</div>
+                    <div class="dropdown-item" id="export-file">📥 Export</div>
+                    <div class="dropdown-item" id="delete-file">🗑️ Delete</div>
+                </div>
+            </div>
+            
+            <!-- Active Files -->
+            <div class="active-files">
+                <div class="section-header">📂 Active Files</div>
+                <div class="active-files-list"></div>
+            </div>
+            
+            <!-- File Explorer -->
+            <div class="explorer-section">
+                <div class="section-header">🗂️ Explorer</div>
+                <div class="explorer-content"></div>
+            </div>
+        </div>
+        <div class="main">
+            <div class="editor-container">
+                <div id="editor" class="editor"></div>
+            </div>
+        </div>
+        <div class="right-sidebar">
+            <div class="ai-chat">
+                <div class="chat-header">
+                    <h3>AI Assistant</h3>
+                </div>
+                <div class="chat-messages">
+                    <!-- Messages will appear here -->
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" placeholder="Ask the AI to generate or explain code..." aria-label="AI chat input">
+                    <button aria-label="Send message">Send</button>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-bar">
+            <div class="terminal-tabs">
+                <button class="tab active" data-target="output">Terminal</button>
+                <button class="tab" data-target="errors">Errors</button>
+                <button class="tab" data-target="debug">Debug</button>
+            </div>
+            <div class="terminal-content"></div>
+            <div class="terminal-controls">
+                <button id="refresh-editor">⟳ Refresh</button>
+                <button id="clear-terminal">✕ Clear</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
